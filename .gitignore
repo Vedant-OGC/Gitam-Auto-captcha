@@ -1,0 +1,8 @@
+.agents/
+skills-lock.json
+new samples/
+.gravitas/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
