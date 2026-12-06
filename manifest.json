@@ -23,12 +23,13 @@
   "content_scripts": [
     {
       "js": [
+        "brain.js",
         "main.js"
       ],
       "matches": [
         "*://*.gitam.edu/*"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_start"
     }
   ]
 }

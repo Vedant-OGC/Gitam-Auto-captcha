@@ -6,28 +6,38 @@ Author: Newton Mishra
 
 ## What Happened
 
-Gitam dumped Google reCaptcha and went back to ASP.NET server images (`CaptchaImage.ashx`). The new captcha is 5 spaced digits (0-9) with faint gray scratch lines and pepper noise.
+Gitam dumped Google reCaptcha, tried 5 black digits for a bit, and then switched `CaptchaImage.ashx` to **5 tilted case-sensitive alphanumeric chars (`0-9`, `A-Z`, `a-z`) in dark red** buried under **gray circular dot noise** (including dots overlapping letters and tight touching pairs).
 
-No more reCaptcha bypass scripts or iframes. Everything runs locally in the extension with zero external servers.
+Still zero external servers, zero WASM, zero Tesseract. Everything runs 100% locally inside the extension in pure JS.
 
 ---
 
 ## How It Works
 
-1. **vibeCheck**: Reads student credentials and pause state from local storage.
-2. **dropDoxx**: Types username into `#txtusername` and password into `#password`.
-3. **nukeNoise**: Pulls the `#imgCaptcha` element onto an offscreen canvas and applies Otsu binarization. Faint scratches and noise dots get wiped out, leaving clean black digits on white background.
-4. **chopDigits**: Scans column density across the canvas to segment the 5 distinct digit bounding boxes. If numbers get squished together, it splits them evenly.
-5. **cookDigit**: Scales each digit into an 8x12 density matrix, counts internal loops/holes (e.g. two holes for 8, one hole for 0/6/9, zero holes for 1/2/3/5/7), and compares against pre-rendered system font templates.
-6. **yeetForm**: Slaps the 5 solved numbers into `#txtCaptchaInput` and clicks `#Submit`.
-7. **Observer**: Watches `#imgCaptcha` for src attribute changes so if the captcha reloads, it re-solves immediately.
+1. **bootRizz & vibeCheck**: Prefetches student credentials and decodes the CNN weights at `document_start` while HTML is still parsing, then fills as soon as DOM is ready.
+2. **dropDoxx**: Fills `#txtusername` and `#password` synchronously with zero artificial sleep.
+3. **nukeNoise**: Pulls `#imgCaptcha` onto an offscreen canvas and computes chromatic redness (`R - max(G, B)`). Neutral gray dots drop straight to zero, leaving a clean segmentation mask (`red > 25` with `< 6px` specks wiped) and stroke intensities (`red > 42`).
+4. **chopDigits & makePatch28**: Slices character columns, merges tiny dot-split fragments, and scales each crop bilinearly to `28x28` while preserving uppercase vs lowercase height proportions.
+5. **cookCaptcha (`brain.js`)**: Runs each `28x28` patch through a pure-JS 2-model INT8 quantized CNN ensemble. If adjacent characters touch (`< 5` segments), a coarse-to-fine CNN log-probability split separates them.
+6. **yeetForm & popFlexBanner**: Slaps the 5 solved chars into `#txtCaptchaInput`, clicks `#Submit` right away, and pops up a shuffled speed toast once you land inside the student portal.
+7. **Observer**: Watches `#imgCaptcha` for `src` attribute changes and re-solves immediately on refresh.
+
+---
+
+## The CNN Model (`dot CNN/`)
+
+- **Architecture (`TinyCharCNN`)**: `28x28` redness input -> `Conv3x3(1->16)` + `MaxPool2x2` -> `Conv3x3(16->32)` + `MaxPool2x2` -> `Conv3x3(32->48)` -> `Linear(432->62)` for all 62 alphanumeric classes.
+- **Quantization & Speed**: BatchNorm layers are folded into conv weights and quantized to INT8 (`~46 KB` per model, two-model ensemble packed into `brain.js` at `~130 KB` total). Solves clean 5-segment captchas in `~12-17ms` and merged splits in `~65-90ms`.
+- **Training**: Trained in PyTorch (`dot CNN/train.py`) on synthetic tilted red characters occluded with random gray dots across bold sans-serif fonts, then packed via `dot CNN/export_brain.py`.
 
 ---
 
 ## Project Structure
 
-- `manifest.json`: Manifest V3 config with content script targeting login.gitam.edu.
-- `main.js`: Main solver, preprocessor, and form submission engine.
-- `popup.html` / `popup.js` / `popup.css`: Extension popup for saving credentials.
+- `manifest.json`: Manifest V3 config (`run_at: document_start` on `*://*.gitam.edu/*`).
+- `brain.js`: Packed INT8 dual-CNN weights and pure-JS forward pass (`__acBrainrot`).
+- `main.js`: Redness extractor, segmenter, autofill, post-login toast, and refresh observer.
+- `dot CNN/`: PyTorch model/training script (`train.py`), JS weight exporter (`export_brain.py`), quantized weights (`weights/`), and synthetic sample generator (`make_samples.py` + `synthetic_samples/`).
+- `popup.html` / `popup.js` / `popup.css`: Extension popup for saving credentials and pause toggle.
 - `background.js`: Service worker for credential storage and pause toggle.
 - `graveyard.js`: Dump file holding all obsolete reCaptcha and DOM span experiments.
