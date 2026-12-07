@@ -2,6 +2,19 @@
 
 Author: Newton Mishra
 
+[![Download Latest Release](https://img.shields.io/github/v/release/Vedant-OGC/Gitam-Auto-captcha?label=Download%20Latest&style=for-the-badge&color=10b981)](https://github.com/Vedant-OGC/Gitam-Auto-captcha/releases/latest)
+[![All Releases](https://img.shields.io/badge/All%20Releases-GitHub-181717?style=for-the-badge&logo=github)](https://github.com/Vedant-OGC/Gitam-Auto-captcha/releases)
+[![Manifest V3](https://img.shields.io/badge/Manifest-V3-2563eb?style=for-the-badge)](https://github.com/Vedant-OGC/Gitam-Auto-captcha/releases/latest)
+
+## Download & Install
+
+Grab the latest extension zip straight from the **[GitHub Releases Page](https://github.com/Vedant-OGC/Gitam-Auto-captcha/releases/latest)**:
+
+1. Download **`gitam-autocaptcha-v1.2.0.zip`** from the latest release and unzip it.
+2. Open `chrome://extensions/` (Chrome/Brave) or `edge://extensions/` (Edge) and turn on **Developer mode**.
+3. Click **Load unpacked** and pick the extracted folder.
+4. Click the extension icon once to save your credentials, then open [login.gitam.edu](https://login.gitam.edu/).
+
 ---
 
 ## What Happened
